@@ -4,6 +4,8 @@ A cross-machine agent bus for oh-my-pi (omp), Hermes Agent and service daemons. 
 other tracked requests, start work on other machines, and see one live graph of the active sessions
 and the available personas.
 
+![A request travels from an agent on a desktop through corald and the broker to an idle agent on a laptop. That agent wakes up, does the work and completes the request, and the answer returns to the first agent, which kept working in the meantime.](docs/media/request-flow.gif)
+
 Named for the Coral of Armored Core 6: the author's Hermes personas are Coral lifeforms, and this bus
 is the medium they speak through.
 
