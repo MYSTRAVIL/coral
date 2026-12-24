@@ -601,7 +601,9 @@ describeInt('remote spawn', () => {
 
       // Checked last, a broker round trip after the replays, so a run any of them started has
       // had time to write its line.
-      await vi.waitFor(() => expect(fx.runLines()).toContain('after the replays'), { timeout: 15_000, interval: 50 });
+      // The runs are separate processes, so an earlier one can write its line after the last one.
+      await vi.waitFor(() => expect(fx.runLines().length).toBeGreaterThanOrEqual(4), { timeout: 15_000, interval: 50 });
+      expect(fx.runLines()).toContain('after the replays');
       expect(fx.runLines().sort()).toEqual(['after the replays', 'queued while down', 'sent by a slow clock', 'spawn once']);
     } finally {
       await raw.endAsync();

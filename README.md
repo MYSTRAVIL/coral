@@ -11,7 +11,8 @@ is the medium they speak through.
 
 Coral is a personal project in daily use, made for one person with several machines on a home network.
 It is shared as it is, under the [MIT license](LICENSE), without promised support. It reads internals
-of omp, so an omp update can break it. Last tested with omp 19.8.6; the hook needs 19.2 or later.
+of omp, so an omp update can break it. Last tested with omp 19.8.14 on Linux and 19.8.6 on Windows; the
+hook needs 19.2 or later.
 
 | Document | Content |
 |---|---|
@@ -36,6 +37,9 @@ they do. Coral has no list of allowed senders.
   still receive requests, and each works with the approval mode you gave it.
 - corald's HTTP API listens on `127.0.0.1` without a login. Every local program can use it.
 - The graph shows project names, folder paths and session titles to every machine on the bus.
+
+Found a security problem? Please [report it privately](https://github.com/MYSTRAVIL/coral/security/advisories/new),
+not in a public issue.
 
 ## What it does
 
@@ -137,7 +141,7 @@ one machine and two omp sessions, and add machines when that works.
 
 1. Broker, once: [docs/broker-setup.md](docs/broker-setup.md). For one machine, a mosquitto with its
    default configuration is enough.
-2. Clone this repo and run `npm install`. On Linux clone it to `~/coral`, or change the paths in the
+2. Clone this repo and run `npm ci`. On Linux clone it to `~/coral`, or change the paths in the
    unit file of step 4.
 3. Copy `.env.example` to `.env`. Set `CORAL_MACHINE`, a unique name for this machine. For a broker on
    another host, set `CORAL_BROKER_URL`, `_USER` and `_PASS`. Read [Security](#security) before you set
@@ -155,7 +159,7 @@ one machine and two omp sessions, and add machines when that works.
 7. Start two new omp sessions in two projects, and ask one of them to send the other a request over
    Coral. `node dist/cli.js graph` shows both. `npm link` gives you the short command `coral`.
 
-To update: `git pull`, `npm install`, then steps 4 and 5 again. Running omp sessions keep the old hook
+To update: `git pull`, `npm ci`, then steps 4 and 5 again. Running omp sessions keep the old hook
 until you restart them.
 
 Tests: `npm test` starts its own broker on `127.0.0.1:18830` and fails without mosquitto; set
@@ -174,7 +178,7 @@ Hermes.
 | `CORAL_MACHINE` | this machine's name on the bus and its broker user name |
 | `CORAL_BROKER_URL`, `_USER`, `_PASS` | broker connection |
 | `CORAL_HTTP_PORT` | corald's port (default 7370) |
-| `CORAL_HTTP` | corald's URL for the CLI, the MCP server and the hook. The host must be `127.0.0.1` or `localhost` |
+| `CORAL_HTTP` | corald's URL for the CLI, the MCP server and the hook (default `http://127.0.0.1:7370`). The host must be `127.0.0.1` or `localhost`. These programs do not read `.env`: with another port, set this in the environment of your shell and of omp, also when you run `install-omp.mjs` |
 | `CORAL_OMP_CMD` | full path of omp. Unset: no omp personas or spawned runs on this machine |
 | `CORAL_OMP_MODEL` | model for personas and spawned runs. Unset: omp's default role |
 | `CORAL_RETENTION_DAYS` | age at which finished requests and unread events are dropped at startup (default 30) |

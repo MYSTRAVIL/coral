@@ -6,6 +6,12 @@ your own machines: everyone on a broker can start agents on the other machines
 
 ## One machine only
 
+Install mosquitto and leave its configuration alone:
+
+- Windows: `winget install EclipseFoundation.Mosquitto`, then `Start-Service mosquitto` in an
+  administrator PowerShell. The service also starts with Windows.
+- Debian, Ubuntu and Raspberry Pi OS: `sudo apt install mosquitto`. The service starts by itself.
+
 A mosquitto without any configuration listens on `127.0.0.1:1883` and asks for no login. That is
 enough for one machine, and the defaults in `.env.example` fit it. Skip the rest of this page.
 

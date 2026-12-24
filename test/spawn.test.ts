@@ -2,8 +2,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { fileURLToPath } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { buildFor } from './helpers/build.js';
 import { execRunner, independentLauncher, launchOmpSession, PERSONA_OMP_CONFIG, spawnOmpPersona } from '../src/daemon/spawn.js';
 
 
@@ -170,11 +171,10 @@ describe('independentLauncher', () => {
         .spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', probe], { stdio: ['ignore', 'pipe', 'ignore'] }).stdout);
       require('node:fs').writeFileSync(${JSON.stringify(state)}, JSON.stringify({ pid: process.pid, console: sharing.split(' ').map(Number).includes(process.pid) }));
       setTimeout(() => {}, 60000);`);
-    const { build } = await import('esbuild');
     const launcherFile = join(dir, 'launcher.mjs');
-    await build({ entryPoints: [fileURLToPath(new URL('../src/daemon/spawn.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', outfile: join(dir, 'spawn.mjs') });
+    const built = pathToFileURL(join(await buildFor('spawn'), 'daemon', 'spawn.js')).href;
     await writeFile(launcherFile, `
-      import { independentLauncher } from './spawn.mjs';
+      import { independentLauncher } from ${JSON.stringify(built)};
       await independentLauncher(process.execPath, [${JSON.stringify(fake)}], { cwd: ${JSON.stringify(dir)}, logPath: ${JSON.stringify(logPath)}, input: 'x' });
       setTimeout(() => {}, 60000);`);
     const launcher = spawn(process.execPath, [launcherFile], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });

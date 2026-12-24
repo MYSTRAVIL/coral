@@ -27,7 +27,7 @@ export interface RouteBody {
 export type Route = (body: RouteBody, req: IncomingMessage) => Promise<unknown> | unknown;
 export type StreamRoute = (req: IncomingMessage, res: ServerResponse) => Promise<void> | void;
 
-const RouteBodySchema = z.record(z.unknown());
+const RouteBodySchema = z.record(z.string(), z.unknown());
 
 // A JSON request body is a few KB; this only stops a runaway or hostile sender.
 export const MAX_BODY_BYTES = 1024 * 1024;

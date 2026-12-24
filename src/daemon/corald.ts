@@ -36,8 +36,8 @@ import type { HermesSessionSummary } from './hermes-driver.js';
 import { PersonaSessions } from './persona-sessions.js';
 import { senderLines, untrustedBlock, UNTRUSTED_BLOCK } from './untrusted.js';
 import { randomUUID } from 'node:crypto';
-import { join } from 'node:path';
-import { createWriteStream, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { createWriteStream, existsSync, mkdirSync } from 'node:fs';
 import { createServer as createNetServer, type Server as NetServer } from 'node:net';
 import { format } from 'node:util';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -1951,6 +1951,8 @@ async function runCorald(cfg: CoralConfig, httpPort: number, mq: CoralMqtt, rele
 }
 
 function configureFileLogging(path: string): void {
+  // On a new machine this runs before anything has created ~/.coral.
+  mkdirSync(dirname(path), { recursive: true });
   const stream = createWriteStream(path, { flags: 'a' });
   const write = (...args: unknown[]): void => {
     stream.write(`${new Date().toISOString()} ${format(...args)}\n`);

@@ -209,7 +209,8 @@ async function checkHeadlessRun(ompCmd, worker) {
   });
   let output = '';
   for (const stream of [run.stdout, run.stderr]) stream.on('data', chunk => { output += chunk.toString('utf8'); });
-  run.stdin.end(`Send a Coral request to ${worker.address} with body exactly ${body}, then end your turn. When its result arrives, reply with exactly that result.`);
+  // `wait` would hold the turn open for up to 4 minutes, and the run has to end it by itself.
+  run.stdin.end(`Send a Coral request to ${worker.address} with body exactly ${body}, then end your turn without calling the wait tool. When its result arrives, reply with exactly that result.`);
   try {
     const requestId = await worker.accept(body);
     const sessionId = (await outboxRecord(requestId)).from.session;

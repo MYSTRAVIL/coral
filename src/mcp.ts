@@ -29,7 +29,7 @@ interface ToolResult {
 }
 
 const GraphSnapshot = z.object({
-  presence: z.record(z.string()),
+  presence: z.record(z.string(), z.string()),
   status: z.array(z.object({
     machine: z.string(),
     harness: z.string(),

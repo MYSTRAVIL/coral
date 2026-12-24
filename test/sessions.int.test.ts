@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { beforeAll, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { describeInt } from './helpers/broker.js';
+import { buildFor } from './helpers/build.js';
 import { startDaemon } from './helpers/daemon.js';
 import type { RequestRecord } from '../src/daemon/request-outbox.js';
 import type { SpoolItem } from '../src/daemon/spool.js';
@@ -113,11 +114,14 @@ describeInt('session inbox, registration, and lifecycle', () => {
     }
   });
 
+  let cliFile: string;
+  beforeAll(async () => { cliFile = join(await buildFor('sessions'), 'cli.js'); }, 120_000);
+
   it('coral inbox prints pending items, then accepts the requests and acks the events', async () => {
     const d = await startDaemon(unique('cli-inbox'));
     const cli = (args: string[]) => execFileAsync(
       process.execPath,
-      [join(projectRoot, 'node_modules', 'vite-node', 'vite-node.mjs'), join(projectRoot, 'src', 'cli.ts'), ...args],
+      [cliFile, ...args],
       { cwd: projectRoot, env: { ...process.env, CORAL_HTTP: `http://127.0.0.1:${d.port}` } },
     );
     try {
@@ -149,7 +153,7 @@ describeInt('session inbox, registration, and lifecycle', () => {
     const recv = async (session: string) => {
       const { stdout } = await execFileAsync(
         process.execPath,
-        [join(projectRoot, 'node_modules', 'vite-node', 'vite-node.mjs'), join(projectRoot, 'src', 'cli.ts'), 'recv', '--harness', 'omp', '--session', session],
+        [cliFile, 'recv', '--harness', 'omp', '--session', session],
         { cwd: projectRoot, env: { ...process.env, CORAL_HTTP: `http://127.0.0.1:${d.port}` } },
       );
       return JSON.parse(stdout) as { id: string; kind: string; requestId?: string };
