@@ -1,0 +1,22 @@
+# corald as a systemd user service. Install (needs linger, so it runs without a login):
+#   cp scripts/corald.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#   systemctl --user enable --now corald && loginctl enable-linger
+# It expects the checkout in ~/coral and Node in /usr/bin. Change both paths below if yours differ.
+[Unit]
+Description=coral daemon (corald) - agent bus node
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/coral
+# --log adds a timestamp to every line; a crash before that goes to the journal.
+ExecStart=/usr/bin/node %h/coral/dist/daemon/corald.js --log %h/.coral/corald.log
+# corald ends its own persona runs when it stops. Runs that coral_spawn started must live on, and
+# the default (control-group) would kill them.
+KillMode=process
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

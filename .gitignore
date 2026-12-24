@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-test/
+.env
+scripts/*.log
+
+scripts/run-corald.cmd
+scripts/run-corald-hidden.vbs
+scripts/run-corald-hidden.ps1
+.worktrees/

@@ -1,0 +1,10 @@
+name: coral-session-notify
+version: 1.0.0
+description: Notify the local corald of Hermes session activity so live interactive sessions appear in the coral graph.
+author: coral
+kind: hook
+api_version: 1
+provides_hooks:
+  - post_llm_call
+  - on_session_finalize
+  - on_session_reset

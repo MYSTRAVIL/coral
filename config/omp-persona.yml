@@ -1,0 +1,7 @@
+# omp config overlay for Coral's one-shot OMP personas (`omp -p --config <this file>`).
+# Since omp 19.3, print mode waits for the run's background jobs (`async.printWake`, default on),
+# starts another turn with each job's result, and auto-backgrounds slow bash/eval calls. A persona
+# stays single-shot (decided 2026-11-03): it answers with its first turn's result and cancels any
+# job it left running, so a request cannot keep it alive until the persona runtime timeout.
+async:
+  printWake: false

@@ -1,0 +1,42 @@
+# coral broker ACL (mosquitto acl_file). Contract C1: the broker username IS the machine name
+# (CORAL_MACHINE), so a topic segment pinned to %u is authenticated.
+#
+# `pattern` lines are global: they apply to EVERY user in the password file, with %u replaced by
+# the username. So the password file must hold only machine users and the two special users below.
+# Never add a user whose name is not a machine name or one of those two.
+#
+# Layout (src/types.ts):
+#   status/<machine>/...          retained session state
+#   dir/<machine>/...             retained project directory
+#   presence/<machine>            retained online/offline (also the MQTT will)
+#   rich/<machine>                retained telemetry
+#   msg/<target>/<publisher>      requests and cancels
+#   event/<recipient>/<id>/<publisher>   lifecycle events
+
+# Writes: only under the user's own machine name. The publisher segment of msg and event is %u,
+# so a receiver can trust it; the target segments stay open so any machine can reach any other.
+pattern write coral/v2/status/%u/#
+pattern write coral/v2/dir/%u/#
+pattern write coral/v2/presence/%u
+pattern write coral/v2/rich/%u
+pattern write coral/v2/msg/+/%u
+pattern write coral/v2/event/+/+/%u
+
+# Reads: the shared retained graph, plus only the user's own inbound requests and events.
+# (Tighter than reading coral/v2/#: one machine cannot sniff another's request bodies.)
+pattern read coral/v2/status/#
+pattern read coral/v2/dir/#
+pattern read coral/v2/presence/#
+pattern read coral/v2/msg/%u/+
+pattern read coral/v2/event/%u/#
+
+# Optional viewer of the whole bus: subscribes status, dir, presence, rich, msg, event.
+# Read-only except that the global %u patterns above still let it publish AS a machine named
+# "coral-collector" (a name no real machine has); it cannot write any real machine's topics.
+user coral-collector
+topic read coral/v2/#
+
+# Admin for scripts/purge-ghosts.mjs: clears retained topics of dead machines, so it must write
+# anywhere under the prefix. Keep its password out of every machine's .env.
+user coral-admin
+topic readwrite coral/v2/#
